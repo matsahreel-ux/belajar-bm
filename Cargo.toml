@@ -1,0 +1,13 @@
+[package]
+name = "belajar_bm"
+version = "0.2.0"
+edition = "2021"
+description = "Permainan grafik pendidikan Bahasa Melayu untuk murid pemulihan (32 kemahiran)"
+
+[dependencies]
+macroquad = { version = "0.4", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
