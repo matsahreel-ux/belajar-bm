@@ -1,1 +1,50 @@
+name: Bina aplikasi
 
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bina
+        run: cargo build --release
+      - name: Pasang Inno Setup
+        run: choco install innosetup -y
+      - name: Bina pemasang (Setup.exe)
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" belajar_bm.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BelajarBM-Setup
+          path: keluaran/BelajarBM-Setup.exe
+      - name: Lampirkan pada Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: keluaran/BelajarBM-Setup.exe
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bina
+        run: cargo build --release
+      - name: Bungkus pakej Linux
+        run: |
+          mkdir BelajarBM-linux
+          cp target/release/belajar_bm pasang-binari.sh BelajarBM-linux/
+          tar czf BelajarBM-linux.tar.gz BelajarBM-linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BelajarBM-linux
+          path: BelajarBM-linux.tar.gz
+      - name: Lampirkan pada Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: BelajarBM-linux.tar.gz
